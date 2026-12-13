@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8112:8112"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8112/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  dashboard:
+    build: .
+    command: ["python", "-m", "streamlit", "run", "dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8512"]
+    environment:
+      FRAUD_API_URL: http://api:8112
+    ports:
+      - "127.0.0.1:8512:8512"
+    depends_on:
+      api:
+        condition: service_healthy
